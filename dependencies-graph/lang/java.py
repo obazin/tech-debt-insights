@@ -5,6 +5,7 @@ import tree_sitter_java
 
 PARSER = Parser(Language(tree_sitter_java.language()))
 
+
 class JavaLang(LangSupport):
     @property
     def parser(self) -> Parser:
@@ -47,4 +48,3 @@ class JavaLang(LangSupport):
                 cls.extract_java_type_usages(
                     child, code, file_path, class_name, dependencies
                 )
-

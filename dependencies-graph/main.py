@@ -1,7 +1,8 @@
 from lang import parse_project
-import json
 import networkx as nx
 import matplotlib.pyplot as plt
+from matplotlib.lines import Line2D
+
 
 dependencies = parse_project(
     "/Users/olivierbazin/repos-external/chess/apis/berserk/berserk"
@@ -78,7 +79,6 @@ nx.draw_networkx_labels(
 )
 
 # Optionally, create a legend
-from matplotlib.lines import Line2D
 
 legend_elements = [
     Line2D(

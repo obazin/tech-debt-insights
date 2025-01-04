@@ -13,7 +13,6 @@ class LangSupport(ABC):
         tree = self.parser.parse(code)
         self.extract_dependencies(tree.root_node, code, file_path, dependencies)
 
-
     @classmethod
     @abstractmethod
     def extract_dependencies(
@@ -25,4 +24,5 @@ class LangSupport(ABC):
     @staticmethod
     def get_node_text(node, code: bytes) -> str:
         """Utility to get text content of a node."""
-        return code[node.start_byte:node.end_byte].decode("utf-8")
+        return code[node.start_byte : node.end_byte].decode("utf-8")
+

@@ -39,4 +39,3 @@ def parse_project(project_path):
                     code = f.read()
                 language.parse(code, file_path, dependencies)
     return dependencies
-

@@ -4,6 +4,7 @@ import tree_sitter_python
 
 PARSER = Parser(Language(tree_sitter_python.language()))
 
+
 class PythonLang(LangSupport):
     @property
     def parser(self) -> Parser:

@@ -4,16 +4,21 @@ import tree_sitter_javascript
 
 PARSER = Parser(Language(tree_sitter_javascript.language()))
 
+
 class JavascriptLang(LangSupport):
     @property
     def parser(self) -> Parser:
         return PARSER
 
     @classmethod
-    def extract_dependencies(cls, node, code: bytes, file_path: str, dependencies: list) -> None:
+    def extract_dependencies(
+        cls, node, code: bytes, file_path: str, dependencies: list
+    ) -> None:
         for child in node.children:
             if child.type == "import_statement":
-                import_path = cls.get_node_text(child.child_by_field_name("source"), code)
+                import_path = cls.get_node_text(
+                    child.child_by_field_name("source"), code
+                )
                 dependencies.append(
                     {"from": file_path, "to": import_path, "type": "import"}
                 )
@@ -31,4 +36,7 @@ class JavascriptLang(LangSupport):
                         {"from": file_path, "to": import_path, "type": "require"}
                     )
             else:
-                cls.extract_javascript_dependencies(child, code, file_path, dependencies)
+                cls.extract_javascript_dependencies(
+                    child, code, file_path, dependencies
+                )
+
