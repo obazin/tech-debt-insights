@@ -5,11 +5,7 @@ description = "Add your description here"
 readme = "README.md"
 requires-python = ">=3.13"
 dependencies = [
-    "matplotlib>=3.10.0",
-    "networkx>=3.4.2",
-    "pandas>=2.2.3",
-    "scipy>=1.14.1",
-    "seaborn>=0.13.2",
+    "pynvim>=0.5.2",
 ]
 [tool.uv.workspace]
 members = ["commits-activity", "dependencies-graph"]

@@ -1,4 +1,4 @@
-from dependency_parser import parse_project
+from lang import parse_project
 import json
 import networkx as nx
 import matplotlib.pyplot as plt
