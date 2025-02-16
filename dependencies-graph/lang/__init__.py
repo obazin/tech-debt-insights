@@ -1,4 +1,3 @@
-from typing import Dict, Type
 import os
 from . import javascript, rust, java, typescript, python
 from .base import LangSupport
@@ -38,4 +37,7 @@ def parse_project(project_path):
                 with open(file_path, "rb") as f:
                     code = f.read()
                 language.parse(code, file_path, dependencies)
+    for dependency in dependencies:
+        dependency["from"] = str(dependency["from"]).replace(project_path, "")
+        dependency["to"] = str(dependency["to"]).replace(project_path, "")
     return dependencies

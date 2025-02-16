@@ -26,8 +26,9 @@ class RustLang(LangSupport):
                     child, code, file_path, item_name, dependencies
                 )
             else:
-                cls.extract_rust_dependencies(child, code, file_path, dependencies)
+                cls.extract_dependencies(child, code, file_path, dependencies)
 
+    @classmethod
     def extract_rust_type_usages(
         cls, node, code: bytes, file_path: str, item_name: str, dependencies: list
     ):
@@ -41,4 +42,3 @@ class RustLang(LangSupport):
                 cls.extract_rust_type_usages(
                     child, code, file_path, item_name, dependencies
                 )
-

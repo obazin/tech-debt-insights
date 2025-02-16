@@ -23,6 +23,7 @@ class LangSupport(ABC):
 
     @staticmethod
     def get_node_text(node, code: bytes) -> str:
-        """Utility to get text content of a node."""
-        return code[node.start_byte : node.end_byte].decode("utf-8")
-
+        if code is not None and node is not None:
+            """Utility to get text content of a node."""
+            return code[node.start_byte : node.end_byte].decode("utf-8")
+        return ""

@@ -28,13 +28,16 @@ class JavaLang(LangSupport):
                 or child.type == "interface_declaration"
             ):
                 class_name = cls.get_node_text(child.child_by_field_name("name"), code)
+                print(class_name)
                 # Traverse class body to find type usages
-                cls.extract_java_type_usages(
-                    child, code, file_path, class_name, dependencies
-                )
+                if class_name is not None:
+                    cls.extract_java_type_usages(
+                        child, code, file_path, class_name, dependencies
+                    )
             else:
-                cls.extract_java_dependencies(child, code, file_path, dependencies)
+                cls.extract_dependencies(child, code, file_path, dependencies)
 
+    @classmethod
     def extract_java_type_usages(
         cls, node, code: bytes, file_path: str, class_name: str, dependencies: list
     ):
