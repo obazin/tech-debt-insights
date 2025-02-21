@@ -1,6 +1,7 @@
 # Python-generated files
 .DS_Store
 __pycache__/
+.mypy_cache/
 *.py[oc]
 build/
 dist/

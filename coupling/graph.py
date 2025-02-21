@@ -1,9 +1,11 @@
+import io
+
 import matplotlib.pyplot as plt
 import networkx as nx
 from matplotlib.lines import Line2D
 
 
-def create_network_graph(dependencies: list, project_path: str, output_path: str):
+def create_network_graph(dependencies: list, project_path: str) -> io.BytesIO:
     G = nx.DiGraph()
     for dep in dependencies:
         G.add_edge(dep["from"], dep["to"], type=dep["type"])
@@ -13,11 +15,11 @@ def create_network_graph(dependencies: list, project_path: str, output_path: str
 
     in_degrees = dict(G.in_degree())
     out_degrees = dict(G.out_degree())
-    betweenness = nx.betweenness_centrality(G)
-    clustering = nx.clustering(G.to_undirected())
+    # betweenness = nx.betweenness_centrality(G)
+    # clustering = nx.clustering(G.to_undirected())
 
-    sorted_in_degrees = sorted(in_degrees.items(), key=lambda x: x[1], reverse=True)
-    sorted_out_degrees = sorted(out_degrees.items(), key=lambda x: x[1], reverse=True)
+    # sorted_in_degrees = sorted(in_degrees.items(), key=lambda x: x[1], reverse=True)
+    # sorted_out_degrees = sorted(out_degrees.items(), key=lambda x: x[1], reverse=True)
 
     # Assign colors based on tight coupling
     color_map = []
@@ -101,4 +103,9 @@ def create_network_graph(dependencies: list, project_path: str, output_path: str
 
     # Save the figure with higher resolution
     plt.tight_layout()
-    plt.savefig(output_path, format="PDF", dpi=600)  # Increase DPI for better quality
+    # Save pdf to a stream, writing to disk is not necessary
+    pdf_stream = io.BytesIO()
+    plt.savefig(pdf_stream, format="PDF", dpi=600)  # Increase DPI for better quality
+    pdf_stream.seek(0)
+    plt.close()
+    return pdf_stream

@@ -18,6 +18,10 @@ dependencies = [
     "scipy>=1.14.1",
     "seaborn>=0.13.2",
     "pandasql>=0.7.3",
+    "flask>=3.1.0",
+    "gitpython>=3.1.44",
 ]
-[tool.uv.workspace]
-members = ["commits-activity", "dependencies-graph"]
+
+[tool.mypy]
+python_executable="../venv/bin/python"
+ignore-missing-imports=true

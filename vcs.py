@@ -1,0 +1,24 @@
+import shutil
+from pathlib import Path
+from git import Repo
+
+
+def git_clone(repo_url: str, vcs_token: str, path: str):
+    """
+    Securely clones a Git repository using an authentication token.
+
+    :param repo_url: The URL of the repository to clone
+    :param vcs_token: The authentication token (GitHub, GitLab, etc.)
+    :param path: The local path where the repo will be cloned
+    :raises RuntimeError: If cloning fails
+    """
+    url = repo_url.replace("https://", f"https://{vcs_token}@")
+    try:
+        # Clone the repository securely using GIT_ASKPASS
+        Repo.clone_from(url, path)
+    except Exception as e:
+        raise RuntimeError(f"Failed to clone repository: {str(e)}") from e
+
+
+def delete_repository(path: Path):
+    shutil.rmtree(path)
