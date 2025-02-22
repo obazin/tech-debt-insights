@@ -12,9 +12,19 @@ class ProjectIdRequest(BaseModel):
     project_id: str
 
 
-@router.delete("")
-def delete_project(request_data: ProjectIdRequest):
-    session = get_session(request_data.project_id)
+class ProjectIdPath(BaseModel):
+    project_id: str
+
+
+@router.delete("/{project_id}", summary="Delete a project session", response_model=dict)
+def delete_project(project_id: str):
+    """
+    Deletes a session for a given project ID.
+
+    - **project_id**: The unique identifier of the project.
+    - Returns a success message if deleted, or an error if not found.
+    """
+    session = get_session(project_id)
     if not session:
         raise HTTPException(status_code=404, detail="Session not found")
 

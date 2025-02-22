@@ -14,7 +14,7 @@ class ProjectIdRequest(BaseModel):
 
 
 @router.post(
-    "/project/graph",
+    "/dependencies/graph",
     responses={
         200: {
             "content": {"application/pdf": {}},

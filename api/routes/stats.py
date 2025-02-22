@@ -27,7 +27,8 @@ class DependencyStatsResponse(BaseModel):
 
 # TODO: Define Response Model
 @router.post(
-    "/statistics",
+    "/dependencies/statistics",
+    summary="Returns internal dependencies statistics",
     responses={400: {"model": ProjectIdRequest}, 404: {"model": ProjectIdRequest}},
 )
 def internal_dependencies_stats(request_data: ProjectIdRequest):
