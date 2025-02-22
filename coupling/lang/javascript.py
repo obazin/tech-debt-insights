@@ -36,7 +36,4 @@ class JavascriptLang(LangSupport):
                         {"from": file_path, "to": import_path, "type": "require"}
                     )
             else:
-                cls.extract_javascript_dependencies(
-                    child, code, file_path, dependencies
-                )
-
+                cls.extract_dependencies(child, code, file_path, dependencies)
