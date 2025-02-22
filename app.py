@@ -1,6 +1,8 @@
-from typing import Tuple
+from typing import Optional
 
-from flask import Flask, Response, jsonify, request, send_file
+from fastapi import Depends, FastAPI, Header, HTTPException
+from fastapi.responses import FileResponse, JSONResponse
+from pydantic import BaseModel
 
 from coupling.graph import create_network_graph
 from coupling.lang import parse_project
@@ -8,22 +10,32 @@ from coupling.stats import create_recap
 from session import create_session, destroy_session, get_session
 from vcs import delete_repository, git_clone
 
-FlaskResponse = Tuple[Response, int]
-app = Flask(__name__)
+app = FastAPI()
 
 
-@app.route("/project/setup", methods=["POST"])
-def setup() -> FlaskResponse:
-    auth_header = request.headers.get("Authorization")
-    if not auth_header or not auth_header.startswith("Bearer "):
-        return jsonify({"error": "Missing or invalid authorization header"}), 401
+# Request Models
+class ProjectSetupRequest(BaseModel):
+    repo_url: str
 
-    token = auth_header.split("Bearer ")[1]
-    data = request.json
-    repo_url: str = data.get("repo_url")
 
-    if not repo_url or repo_url.strip() == "":
-        return jsonify({"error": "Missing repo url"}), 400
+class ProjectIdRequest(BaseModel):
+    project_id: str
+
+
+# Dependency: Extract Authorization header
+def get_auth_token(authorization: Optional[str] = Header(None)) -> str:
+    if not authorization or not authorization.startswith("Bearer "):
+        raise HTTPException(
+            status_code=401, detail="Missing or invalid authorization header"
+        )
+    return authorization.split("Bearer ")[1]
+
+
+@app.post("/project/setup")
+def setup(request_data: ProjectSetupRequest, token: str = Depends(get_auth_token)):
+    repo_url = request_data.repo_url.strip()
+    if not repo_url:
+        raise HTTPException(status_code=400, detail="Missing repo url")
 
     session = create_session(repo_url)
 
@@ -31,59 +43,54 @@ def setup() -> FlaskResponse:
         git_clone(repo_url, token, str(session.project_path.absolute()))
         session.dependencies = parse_project(str(session.project_path.absolute()))
         delete_repository(session.project_path)
-        return jsonify({"project_id": f"{session.project_id}"}), 200
+        return JSONResponse(
+            content={"project_id": str(session.project_id)}, status_code=200
+        )
     except Exception as e:
         app.logger.error(f"Error cloning repository: {str(e)}")
-        return jsonify({"error": "Failed to clone repository"}), 500
+        raise HTTPException(status_code=500, detail="Failed to clone repository")
 
 
-@app.route("/project/statistics", methods=["POST"])
-def internal_dependencies_stats() -> FlaskResponse:
-    data = request.json
-    project_id = data.get("project_id")
-    if not project_id:
-        return jsonify({"error": "Missing project_id"}), 400
-
-    session = get_session(project_id)
+@app.post("/project/statistics")
+def internal_dependencies_stats(request_data: ProjectIdRequest):
+    session = get_session(request_data.project_id)
     if not session:
-        return jsonify({"error": "Session not found"}), 404
+        raise HTTPException(status_code=404, detail="Session not found")
 
     stats = create_recap(session.dependencies)
-    return jsonify(stats), 200
+    return JSONResponse(content=stats, status_code=200)
 
 
-@app.route("/project/graph", methods=["POST"])
-def dependency_graph() -> FlaskResponse:
-    data = request.json
-    project_id = data.get("project_id")
-    if not project_id:
-        return jsonify({"error": "Missing project_id"}), 400
-
-    session = get_session(project_id)
+@app.post("/project/graph")
+def dependency_graph(request_data: ProjectIdRequest):
+    session = get_session(request_data.project_id)
     if not session:
-        return jsonify({"error": "Session not found"}), 404
+        raise HTTPException(status_code=404, detail="Session not found")
 
     pdf_stream = create_network_graph(
         session.dependencies, str(session.project_path.absolute())
     )
-    return send_file(
+
+    return FileResponse(
         pdf_stream,
-        mimetype="application/pdf",
-        as_attachment=True,
-        download_name="dependency-graph.pdf",
+        media_type="application/pdf",
+        filename="dependency-graph.pdf",
     )
 
 
-@app.route("/project/delete/<project_id>", methods=["DELETE"])
-def delete_project(project_id) -> FlaskResponse:
+@app.delete("/project/delete/{project_id}")
+def delete_project(project_id: str):
     session = get_session(project_id)
     if not session:
-        return jsonify({"error": "Session not found"}), 404
+        raise HTTPException(status_code=404, detail="Session not found")
 
     if destroy_session(session.project_id):
-        return jsonify({"message": "session deleted"}), 200
-    return jsonify({"error": "Impossible to delete session"}), 500
+        return JSONResponse(content={"message": "Session deleted"}, status_code=200)
+
+    raise HTTPException(status_code=500, detail="Impossible to delete session")
 
 
 if __name__ == "__main__":
-    app.run(host="0.0.0.0", port=5000)
+    import uvicorn
+
+    uvicorn.run(app, host="0.0.0.0", port=5000)
