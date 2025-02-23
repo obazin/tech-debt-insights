@@ -1,5 +1,5 @@
-from typing import Optional
 import logging
+from typing import Optional
 
 from fastapi import APIRouter, Depends, Header, HTTPException
 from fastapi.responses import JSONResponse

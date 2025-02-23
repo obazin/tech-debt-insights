@@ -1,0 +1,714 @@
+{
+  "report": {
+    "statistics": {
+      "incoming": {
+        "min": 1,
+        "max": 13,
+        "average": 1.5161290322580645,
+        "median": 1.0,
+        "percentile1": 1.0,
+        "percentile2": 1.0,
+        "percentile3": 1.0
+      },
+      "outgoing": {
+        "min": 1,
+        "max": 13,
+        "average": 4.2727272727272725,
+        "median": 4.0,
+        "percentile1": 2.0,
+        "percentile2": 4.0,
+        "percentile3": 6.0
+      }
+    },
+    "outgoing_dependencies": [
+      {
+        "item": "/alexander/src/dispatcher.rs",
+        "count": 13,
+        "direction": "outgoing"
+      },
+      {
+        "item": "/alexander/src/query/builders/chess_query_builder.rs",
+        "count": 9,
+        "direction": "outgoing"
+      },
+      {
+        "item": "/alexander-cli/src/main.rs",
+        "count": 9,
+        "direction": "outgoing"
+      },
+      {
+        "item": "ChessQuery",
+        "count": 8,
+        "direction": "outgoing"
+      },
+      {
+        "item": "GameHeaders",
+        "count": 7,
+        "direction": "outgoing"
+      },
+      {
+        "item": "Cli",
+        "count": 7,
+        "direction": "outgoing"
+      },
+      {
+        "item": "/alexander/src/query/aspect.rs",
+        "count": 7,
+        "direction": "outgoing"
+      },
+      {
+        "item": "Game",
+        "count": 6,
+        "direction": "outgoing"
+      },
+      {
+        "item": "/alexander/tests/non_regression_tests.rs",
+        "count": 6,
+        "direction": "outgoing"
+      },
+      {
+        "item": "/alexander/src/visitor.rs",
+        "count": 6,
+        "direction": "outgoing"
+      },
+      {
+        "item": "/alexander/src/query/game_header.rs",
+        "count": 5,
+        "direction": "outgoing"
+      },
+      {
+        "item": "/alexander/src/query/builders/game_header_search_builder.rs",
+        "count": 5,
+        "direction": "outgoing"
+      },
+      {
+        "item": "MaterialCriteria",
+        "count": 4,
+        "direction": "outgoing"
+      },
+      {
+        "item": "GameVisitor",
+        "count": 4,
+        "direction": "outgoing"
+      },
+      {
+        "item": "GameHeaderCriteria",
+        "count": 4,
+        "direction": "outgoing"
+      },
+      {
+        "item": "GameCollector",
+        "count": 4,
+        "direction": "outgoing"
+      },
+      {
+        "item": "/alexander/src/query/position.rs",
+        "count": 4,
+        "direction": "outgoing"
+      },
+      {
+        "item": "/alexander/src/query/material.rs",
+        "count": 4,
+        "direction": "outgoing"
+      },
+      {
+        "item": "SquareContent",
+        "count": 3,
+        "direction": "outgoing"
+      },
+      {
+        "item": "AspectCriteria",
+        "count": 3,
+        "direction": "outgoing"
+      },
+      {
+        "item": "/alexander/src/query/mod.rs",
+        "count": 3,
+        "direction": "outgoing"
+      },
+      {
+        "item": "/alexander/src/lib.rs",
+        "count": 3,
+        "direction": "outgoing"
+      },
+      {
+        "item": "/alexander/src/config.rs",
+        "count": 3,
+        "direction": "outgoing"
+      },
+      {
+        "item": "QueryResult",
+        "count": 2,
+        "direction": "outgoing"
+      },
+      {
+        "item": "PositionCriteria",
+        "count": 2,
+        "direction": "outgoing"
+      },
+      {
+        "item": "OutcomeParseError",
+        "count": 2,
+        "direction": "outgoing"
+      },
+      {
+        "item": "HeaderSearchParseError",
+        "count": 2,
+        "direction": "outgoing"
+      },
+      {
+        "item": "SearchKey",
+        "count": 1,
+        "direction": "outgoing"
+      },
+      {
+        "item": "Operator",
+        "count": 1,
+        "direction": "outgoing"
+      },
+      {
+        "item": "GameOutcome",
+        "count": 1,
+        "direction": "outgoing"
+      },
+      {
+        "item": "Config",
+        "count": 1,
+        "direction": "outgoing"
+      },
+      {
+        "item": "/alexander/src/query/builders/mod.rs",
+        "count": 1,
+        "direction": "outgoing"
+      },
+      {
+        "item": "/alexander/src/collector.rs",
+        "count": 1,
+        "direction": "outgoing"
+      }
+    ],
+    "incoming_dependencies": [
+      {
+        "item": "String",
+        "count": 13,
+        "direction": "incoming"
+      },
+      {
+        "item": "std::collections::HashMap",
+        "count": 5,
+        "direction": "incoming"
+      },
+      {
+        "item": "Vec",
+        "count": 5,
+        "direction": "incoming"
+      },
+      {
+        "item": "std::path::PathBuf",
+        "count": 4,
+        "direction": "incoming"
+      },
+      {
+        "item": "PathBuf",
+        "count": 4,
+        "direction": "incoming"
+      },
+      {
+        "item": "super::*",
+        "count": 3,
+        "direction": "incoming"
+      },
+      {
+        "item": "std::fs::File",
+        "count": 3,
+        "direction": "incoming"
+      },
+      {
+        "item": "shakmaty::fen::Fen",
+        "count": 3,
+        "direction": "incoming"
+      },
+      {
+        "item": "crate::query::BoardMatchingCriteria",
+        "count": 3,
+        "direction": "incoming"
+      },
+      {
+        "item": "Option",
+        "count": 3,
+        "direction": "incoming"
+      },
+      {
+        "item": "Game",
+        "count": 3,
+        "direction": "incoming"
+      },
+      {
+        "item": "regex::Regex",
+        "count": 2,
+        "direction": "incoming"
+      },
+      {
+        "item": "alexander::config::Config",
+        "count": 2,
+        "direction": "incoming"
+      },
+      {
+        "item": "SquareContent",
+        "count": 2,
+        "direction": "incoming"
+      },
+      {
+        "item": "SearchKey",
+        "count": 2,
+        "direction": "incoming"
+      },
+      {
+        "item": "Operator",
+        "count": 2,
+        "direction": "incoming"
+      },
+      {
+        "item": "HashMap",
+        "count": 2,
+        "direction": "incoming"
+      },
+      {
+        "item": "GameOutcome",
+        "count": 2,
+        "direction": "incoming"
+      },
+      {
+        "item": "GameHeaderCriteria",
+        "count": 2,
+        "direction": "incoming"
+      },
+      {
+        "item": "GameCollector",
+        "count": 2,
+        "direction": "incoming"
+      },
+      {
+        "item": "ChessQuery",
+        "count": 2,
+        "direction": "incoming"
+      },
+      {
+        "item": "thiserror::Error",
+        "count": 1,
+        "direction": "incoming"
+      },
+      {
+        "item": "std::{fs, fs::File}",
+        "count": 1,
+        "direction": "incoming"
+      },
+      {
+        "item": "std::time::Instant",
+        "count": 1,
+        "direction": "incoming"
+      },
+      {
+        "item": "std::thread",
+        "count": 1,
+        "direction": "incoming"
+      },
+      {
+        "item": "std::sync::{Arc, Mutex}",
+        "count": 1,
+        "direction": "incoming"
+      },
+      {
+        "item": "std::str::FromStr",
+        "count": 1,
+        "direction": "incoming"
+      },
+      {
+        "item": "std::io::{self}",
+        "count": 1,
+        "direction": "incoming"
+      },
+      {
+        "item": "std::io::{BufRead, BufReader}",
+        "count": 1,
+        "direction": "incoming"
+      },
+      {
+        "item": "std::io",
+        "count": 1,
+        "direction": "incoming"
+      },
+      {
+        "item": "std::fs",
+        "count": 1,
+        "direction": "incoming"
+      },
+      {
+        "item": "std::fmt::Display",
+        "count": 1,
+        "direction": "incoming"
+      },
+      {
+        "item": "std::fmt",
+        "count": 1,
+        "direction": "incoming"
+      },
+      {
+        "item": "std::error::Error",
+        "count": 1,
+        "direction": "incoming"
+      },
+      {
+        "item": "shakmaty::{Chess, Position, Color}",
+        "count": 1,
+        "direction": "incoming"
+      },
+      {
+        "item": "shakmaty::{Chess, Piece, Position, Square}",
+        "count": 1,
+        "direction": "incoming"
+      },
+      {
+        "item": "shakmaty::{Chess, Color, Position, Role}",
+        "count": 1,
+        "direction": "incoming"
+      },
+      {
+        "item": "shakmaty::{Board, Chess}",
+        "count": 1,
+        "direction": "incoming"
+      },
+      {
+        "item": "shakmaty::Role::King",
+        "count": 1,
+        "direction": "incoming"
+      },
+      {
+        "item": "shakmaty::Position",
+        "count": 1,
+        "direction": "incoming"
+      },
+      {
+        "item": "shakmaty::Chess",
+        "count": 1,
+        "direction": "incoming"
+      },
+      {
+        "item": "shakmaty::*",
+        "count": 1,
+        "direction": "incoming"
+      },
+      {
+        "item": "serde_yaml",
+        "count": 1,
+        "direction": "incoming"
+      },
+      {
+        "item": "serde::Deserialize",
+        "count": 1,
+        "direction": "incoming"
+      },
+      {
+        "item": "pgn_reader::{Nag, Outcome, RawComment, RawHeader, SanPlus, Skip, Visitor}",
+        "count": 1,
+        "direction": "incoming"
+      },
+      {
+        "item": "pgn_reader::BufferedReader",
+        "count": 1,
+        "direction": "incoming"
+      },
+      {
+        "item": "memmap2::MmapOptions",
+        "count": 1,
+        "direction": "incoming"
+      },
+      {
+        "item": "crate::visitor::GameVisitor",
+        "count": 1,
+        "direction": "incoming"
+      },
+      {
+        "item": "crate::query::{ChessQuery, GameOutcome}",
+        "count": 1,
+        "direction": "incoming"
+      },
+      {
+        "item": "crate::query::position::PositionCriteria",
+        "count": 1,
+        "direction": "incoming"
+      },
+      {
+        "item": "crate::query::material::MaterialCriteria",
+        "count": 1,
+        "direction": "incoming"
+      },
+      {
+        "item": "crate::query::game_header::{GameHeaderCriteria, Operator, SearchKey}",
+        "count": 1,
+        "direction": "incoming"
+      },
+      {
+        "item": "crate::query::game_header::{GameHeaderCriteria, GameHeaders}",
+        "count": 1,
+        "direction": "incoming"
+      },
+      {
+        "item": "crate::query::game_header::SearchKey::{\n    BlackElo, BlackPlayer, EloDiff, WhiteElo, WhiteOrBlackPlayer, WhitePlayer,\n}",
+        "count": 1,
+        "direction": "incoming"
+      },
+      {
+        "item": "crate::query::game_header::Operator::{\n    Contains, Equals, Greater, GreaterOrEqual, Smaller, SmallerOrEqual,\n}",
+        "count": 1,
+        "direction": "incoming"
+      },
+      {
+        "item": "crate::query::game_header::GameHeaders",
+        "count": 1,
+        "direction": "incoming"
+      },
+      {
+        "item": "crate::query::builders::split_whitespaces_ignoring_quotes_and_parentheses",
+        "count": 1,
+        "direction": "incoming"
+      },
+      {
+        "item": "crate::query::builders::split_whitespaces_ignoring_quotes",
+        "count": 1,
+        "direction": "incoming"
+      },
+      {
+        "item": "crate::query::builders::game_header_search_builder",
+        "count": 1,
+        "direction": "incoming"
+      },
+      {
+        "item": "crate::query::builders::chess_query_builder",
+        "count": 1,
+        "direction": "incoming"
+      },
+      {
+        "item": "crate::query::aspect::{is_valid_expression, AspectCriteria}",
+        "count": 1,
+        "direction": "incoming"
+      },
+      {
+        "item": "crate::query::HashMapUtils",
+        "count": 1,
+        "direction": "incoming"
+      },
+      {
+        "item": "crate::query::GameOutcome",
+        "count": 1,
+        "direction": "incoming"
+      },
+      {
+        "item": "crate::query::ChessQuery",
+        "count": 1,
+        "direction": "incoming"
+      },
+      {
+        "item": "crate::config::Config",
+        "count": 1,
+        "direction": "incoming"
+      },
+      {
+        "item": "crate::collector::{GameCollector, QueryResult}",
+        "count": 1,
+        "direction": "incoming"
+      },
+      {
+        "item": "crate::collector::QueryResult",
+        "count": 1,
+        "direction": "incoming"
+      },
+      {
+        "item": "clap::Parser",
+        "count": 1,
+        "direction": "incoming"
+      },
+      {
+        "item": "bstr::ByteSlice",
+        "count": 1,
+        "direction": "incoming"
+      },
+      {
+        "item": "alexander::{dispatcher, read_query_file}",
+        "count": 1,
+        "direction": "incoming"
+      },
+      {
+        "item": "alexander::read_query_file",
+        "count": 1,
+        "direction": "incoming"
+      },
+      {
+        "item": "alexander::dispatcher",
+        "count": 1,
+        "direction": "incoming"
+      },
+      {
+        "item": "alexander::config",
+        "count": 1,
+        "direction": "incoming"
+      },
+      {
+        "item": "alexander::collector::QueryResult",
+        "count": 1,
+        "direction": "incoming"
+      },
+      {
+        "item": "alexander",
+        "count": 1,
+        "direction": "incoming"
+      },
+      {
+        "item": "Square",
+        "count": 1,
+        "direction": "incoming"
+      },
+      {
+        "item": "Role",
+        "count": 1,
+        "direction": "incoming"
+      },
+      {
+        "item": "QueryResult",
+        "count": 1,
+        "direction": "incoming"
+      },
+      {
+        "item": "PositionCriteria",
+        "count": 1,
+        "direction": "incoming"
+      },
+      {
+        "item": "Piece",
+        "count": 1,
+        "direction": "incoming"
+      },
+      {
+        "item": "OutcomeParseError",
+        "count": 1,
+        "direction": "incoming"
+      },
+      {
+        "item": "MaterialCriteria",
+        "count": 1,
+        "direction": "incoming"
+      },
+      {
+        "item": "HeaderSearchParseError",
+        "count": 1,
+        "direction": "incoming"
+      },
+      {
+        "item": "GameVisitor",
+        "count": 1,
+        "direction": "incoming"
+      },
+      {
+        "item": "GameHeaders",
+        "count": 1,
+        "direction": "incoming"
+      },
+      {
+        "item": "Config",
+        "count": 1,
+        "direction": "incoming"
+      },
+      {
+        "item": "Color",
+        "count": 1,
+        "direction": "incoming"
+      },
+      {
+        "item": "Cli",
+        "count": 1,
+        "direction": "incoming"
+      },
+      {
+        "item": "Chess",
+        "count": 1,
+        "direction": "incoming"
+      },
+      {
+        "item": "Box",
+        "count": 1,
+        "direction": "incoming"
+      },
+      {
+        "item": "BoardMatchingCriteria",
+        "count": 1,
+        "direction": "incoming"
+      },
+      {
+        "item": "Board",
+        "count": 1,
+        "direction": "incoming"
+      },
+      {
+        "item": "AspectCriteria",
+        "count": 1,
+        "direction": "incoming"
+      }
+    ],
+    "circular_dependencies": [
+      [
+        "Cli"
+      ],
+      [
+        "Config"
+      ],
+      [
+        "GameVisitor"
+      ],
+      [
+        "ChessQuery"
+      ],
+      [
+        "GameCollector"
+      ],
+      [
+        "Game"
+      ],
+      [
+        "QueryResult"
+      ],
+      [
+        "MaterialCriteria"
+      ],
+      [
+        "PositionCriteria"
+      ],
+      [
+        "AspectCriteria"
+      ],
+      [
+        "SquareContent"
+      ],
+      [
+        "GameHeaderCriteria"
+      ],
+      [
+        "SearchKey"
+      ],
+      [
+        "Operator"
+      ],
+      [
+        "GameHeaders"
+      ],
+      [
+        "GameOutcome"
+      ],
+      [
+        "HeaderSearchParseError"
+      ],
+      [
+        "OutcomeParseError"
+      ]
+    ]
+  }
+}

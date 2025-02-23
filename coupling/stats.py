@@ -127,28 +127,3 @@ def calculate_dependency_statistics(df: DataFrame) -> StatisticsGroup:
     )
 
     return StatisticsGroup(incoming_statistics, outgoing_statistics)
-
-
-# Example usage (replace outgoing_stats and incoming_stats with actual DataFrames)
-# outgoing_stats = pd.DataFrame({'out_degree': [...]})
-# incoming_stats = pd.DataFrame({'in_degree': [...]})
-# stats = calculate_dependency_statistics(outgoing_stats, incoming_stats)
-# print(stats)
-
-# def not_used():
-#     # Dependencies "from_file" each module
-#     dependencies_from = df.groupby("from_file").size().reset_index(name="out_degree")
-#     print("\nDependencies from :")
-#     print(dependencies_from)
-#
-#     # Dependencies "to_file" each module
-#     dependencies_to = df.groupby("to_file").size().reset_index(name="in_degree")
-#     print("\nDependencies to :")
-#     print(dependencies_to)
-#
-#     # Combine in_degree and out_degree with the original DataFrame
-#     df_stats = df.merge(dependencies_from, on="from_file", how="left").merge(
-#         dependencies_to, on="to_file", how="left"
-#     )
-#     print("\nMerged dependencies :")
-#     print(df_stats)

@@ -1,7 +1,7 @@
 import os
 
 from . import java, javascript, python, rust, typescript
-from .base import LangSupport, InternalDependency
+from .base import InternalDependency, LangSupport
 
 
 class LanguageRegistry:

@@ -1,5 +1,6 @@
 from fastapi import FastAPI
-from api.routes import setup, report, graph, delete  # Import all route files
+
+from api.routes import delete, graph, report, setup  # Import all route files
 
 app = FastAPI(
     title="Codebase Internal Dependencies API",
