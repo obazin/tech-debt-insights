@@ -1,7 +1,7 @@
-from .base import LangSupport
-from tree_sitter import Language, Parser
 import tree_sitter_java
+from tree_sitter import Language, Parser
 
+from .base import InternalDependency, LangSupport
 
 PARSER = Parser(Language(tree_sitter_java.language()))
 
@@ -13,7 +13,7 @@ class JavaLang(LangSupport):
 
     @classmethod
     def extract_dependencies(
-        cls, node, code: bytes, file_path: str, dependencies: list
+        cls, node, code: bytes, file_path: str, dependencies: list[InternalDependency]
     ) -> None:
         for child in node.children:
             if child.type == "import_declaration":
@@ -21,7 +21,7 @@ class JavaLang(LangSupport):
                     child.child_by_field_name("source"), code
                 )
                 dependencies.append(
-                    {"from": file_path, "to": import_path, "type": "import"}
+                    InternalDependency(file_path, import_path, "import")
                 )
             elif (
                 child.type == "class_declaration"
@@ -39,13 +39,18 @@ class JavaLang(LangSupport):
 
     @classmethod
     def extract_java_type_usages(
-        cls, node, code: bytes, file_path: str, class_name: str, dependencies: list
+        cls,
+        node,
+        code: bytes,
+        file_path: str,
+        class_name: str,
+        dependencies: list[InternalDependency],
     ):
         for child in node.children:
             if child.type == "type_identifier":
                 type_name = cls.get_node_text(child, code)
                 dependencies.append(
-                    {"from": class_name, "to": type_name, "type": "type_usage"}
+                    InternalDependency(class_name, type_name, "type_usage")
                 )
             else:
                 cls.extract_java_type_usages(

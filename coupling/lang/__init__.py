@@ -1,16 +1,7 @@
 import os
-from dataclasses import dataclass
 
 from . import java, javascript, python, rust, typescript
-from .base import LangSupport
-
-
-# TODO: use this class instead of list of dict of strings
-@dataclass
-class InternalDependency:
-    inside: str
-    to: str
-    dependency_type: str
+from .base import LangSupport, InternalDependency
 
 
 class LanguageRegistry:
@@ -33,8 +24,8 @@ class LanguageRegistry:
         raise ValueError(f"Language '{language_key}' is not supported.")
 
 
-def parse_project(project_path) -> list[dict[str, str]]:
-    dependencies: list[dict[str, str]] = []
+def parse_project(project_path) -> list[InternalDependency]:
+    dependencies: list[InternalDependency] = []
     for root, _, files in os.walk(project_path):
         for file in files:
             file_extension = os.path.splitext(file)[1]
@@ -48,6 +39,6 @@ def parse_project(project_path) -> list[dict[str, str]]:
                     code = f.read()
                 language.parse(code, file_path, dependencies)
     for dependency in dependencies:
-        dependency["from"] = str(dependency["from"]).replace(project_path, "")
-        dependency["to"] = str(dependency["to"]).replace(project_path, "")
+        dependency.from_file = str(dependency.from_file).replace(project_path, "")
+        dependency.to_file = str(dependency.to_file).replace(project_path, "")
     return dependencies

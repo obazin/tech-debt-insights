@@ -1,6 +1,7 @@
-from .base import LangSupport
-from tree_sitter import Parser, Language
 import tree_sitter_rust
+from tree_sitter import Language, Parser
+
+from .base import InternalDependency, LangSupport
 
 PARSER = Parser(Language(tree_sitter_rust.language()))
 
@@ -12,14 +13,14 @@ class RustLang(LangSupport):
 
     @classmethod
     def extract_dependencies(
-        cls, node, code: bytes, file_path: str, dependencies: list
+        cls, node, code: bytes, file_path: str, dependencies: list[InternalDependency]
     ) -> None:
         for child in node.children:
             if child.type == "use_declaration":
                 use_path = cls.get_node_text(
                     child.child_by_field_name("argument"), code
                 )
-                dependencies.append({"from": file_path, "to": use_path, "type": "use"})
+                dependencies.append(InternalDependency(file_path, use_path, "use"))
             elif child.type == "struct_item" or child.type == "enum_item":
                 item_name = cls.get_node_text(child.child_by_field_name("name"), code)
                 cls.extract_rust_type_usages(
@@ -36,7 +37,7 @@ class RustLang(LangSupport):
             if child.type == "type_identifier":
                 type_name = cls.get_node_text(child, code)
                 dependencies.append(
-                    {"from": item_name, "to": type_name, "type": "type_usage"}
+                    InternalDependency(item_name, type_name, "type_usage")
                 )
             else:
                 cls.extract_rust_type_usages(

@@ -1,5 +1,17 @@
 from abc import ABC, abstractmethod
+from dataclasses import asdict, dataclass
+
 from tree_sitter import Parser
+
+
+@dataclass
+class InternalDependency:
+    from_file: str
+    to_file: str
+    dependency_type: str
+
+    def to_dict(self) -> dict:
+        return asdict(self)
 
 
 class LangSupport(ABC):
@@ -16,7 +28,7 @@ class LangSupport(ABC):
     @classmethod
     @abstractmethod
     def extract_dependencies(
-        cls, node, code: bytes, file_path: str, dependencies: list
+        cls, node, code: bytes, file_path: str, dependencies: list[InternalDependency]
     ) -> None:
         """Extract dependencies for the given language."""
         pass

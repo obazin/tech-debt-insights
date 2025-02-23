@@ -1,105 +1,132 @@
+from dataclasses import asdict, dataclass
+
+import networkx as nx
 import pandas as pd
 from pandas import DataFrame
-import networkx as nx
 from pandasql import sqldf
 
+from coupling.lang import InternalDependency
 
-def create_recap(dependencies: list) -> dict:
-    df = pd.DataFrame(dependencies, columns=["from", "to"])
+
+@dataclass
+class DependencyScore:
+    item: str
+    count: int
+    direction: str
+
+
+@dataclass
+class DependenciesStatistics:
+    min: int
+    max: int
+    average: float
+    median: float
+    percentile1: float
+    percentile2: float
+    percentile3: float
+
+
+@dataclass
+class StatisticsGroup:
+    incoming: DependenciesStatistics
+    outgoing: DependenciesStatistics
+
+
+@dataclass
+class DependenciesReport:
+    statistics: StatisticsGroup
+    outgoing_dependencies: list[DependencyScore]
+    incoming_dependencies: list[DependencyScore]
+    circular_dependencies: list[list[str]]
+
+    def to_dict(self) -> dict:
+        return asdict(self)
+
+
+def create_recap(dependencies: list[InternalDependency]) -> DependenciesReport:
+    dependencies_as_dicts = [d.to_dict() for d in dependencies]
+    df = pd.DataFrame(dependencies_as_dicts, columns=["from_file", "to_file"])
     stats = calculate_dependency_statistics(df)
     outgoing = ordered_outgoing_dependencies(df)
     incoming = ordered_incoming_dependencies(df)
     circles = indirect_circular_dependencies(df)
-    result = {
-        "statistics": stats,
-        "outgoingDependencies": outgoing,
-        "incomingDependencies": incoming,
-        "circles": circles,
-    }
-    return result
+
+    return DependenciesReport(stats, outgoing, incoming, circles)
 
 
-def ordered_outgoing_dependencies(df: DataFrame) -> list:
+def ordered_outgoing_dependencies(df: DataFrame) -> list[DependencyScore]:
     query = """
-        SELECT "from", COUNT(*) AS out_degree
+        SELECT "from_file", COUNT(*) AS out_degree
         FROM df
-        GROUP BY "from"
+        GROUP BY "from_file"
         ORDER BY out_degree DESC
     """
-    result = sqldf(query, locals())
-    return [{row["from"]: row["out_degree"]} for _, row in result.iterrows()]
+    result = sqldf(query, {"df": df})
+    return [
+        DependencyScore(row["from_file"], row["out_degree"], "outgoing")
+        for _, row in result.iterrows()
+    ]
 
 
-def ordered_incoming_dependencies(df: DataFrame) -> list:
+def ordered_incoming_dependencies(df: DataFrame) -> list[DependencyScore]:
     query = """
-        SELECT "to", COUNT(*) AS in_degree
+        SELECT "to_file", COUNT(*) AS in_degree
         FROM df
-        GROUP BY "to"
+        GROUP BY "to_file"
         ORDER BY in_degree DESC
     """
-    result = sqldf(query, locals())
-    return [{row["to"]: row["in_degree"]} for _, row in result.iterrows()]
+    result = sqldf(query, {"df": df})
+    return [
+        DependencyScore(row["to_file"], row["in_degree"], "incoming")  # Fixed direction
+        for _, row in result.iterrows()
+    ]
 
 
-def indirect_circular_dependencies(df: DataFrame) -> list:
-    # Create a directed graph from the DataFrame
+def indirect_circular_dependencies(df: DataFrame) -> list[list[str]]:
     graph = nx.DiGraph()
-
-    # Add edges from the DataFrame
     graph.add_edges_from(df.values)
-
-    # Find all cycles in the graph
-    return list(nx.simple_cycles(graph))
+    return list(nx.simple_cycles(graph))  # May return tuples instead of lists
 
 
-def calculate_dependency_statistics(df: DataFrame) -> dict:
-    """
-    Calculate summary statistics and percentiles for outgoing and incoming dependencies.
+def calculate_dependency_statistics(df: DataFrame) -> StatisticsGroup:
+    outgoing_deps = df.groupby("from_file").size().reset_index(name="out_degree")
+    incoming_deps = df.groupby("to_file").size().reset_index(name="in_degree")
 
-    Parameters:
-        outgoing_stats (pd.DataFrame): DataFrame containing outgoing dependency data with 'out_degree' column.
-        incoming_stats (pd.DataFrame): DataFrame containing incoming dependency data with 'in_degree' column.
-
-    Returns:
-        dict: A dictionary containing summary statistics and percentiles for outgoing and incoming dependencies.
-    """
-
-    # Count outgoing dependencies for each "from"
-    outgoing_stats = df.groupby("from").size().reset_index(name="out_degree")
-
-    # Count incoming dependencies for each "to"
-    incoming_stats = df.groupby("to").size().reset_index(name="in_degree")
-
-    # Calculate summary statistics for outgoing dependencies
     outgoing_summary = (
-        outgoing_stats["out_degree"].agg(["min", "max", "mean", "median"]).to_dict()
+        outgoing_deps["out_degree"].agg(["min", "max", "mean", "median"]).to_dict()
     )
-    outgoing_percentiles = {
-        str(k): v
-        for k, v in outgoing_stats["out_degree"]
-        .quantile([0.25, 0.5, 0.75])
-        .to_dict()
-        .items()
-    }
+    outgoing_percentiles = (
+        outgoing_deps["out_degree"].quantile([0.25, 0.5, 0.75]).to_dict()
+    )
 
-    # Calculate summary statistics for incoming dependencies
     incoming_summary = (
-        incoming_stats["in_degree"].agg(["min", "max", "mean", "median"]).to_dict()
+        incoming_deps["in_degree"].agg(["min", "max", "mean", "median"]).to_dict()
     )
-    incoming_percentiles = {
-        str(k): v
-        for k, v in incoming_stats["in_degree"]
-        .quantile([0.25, 0.5, 0.75])
-        .to_dict()
-        .items()
-    }
-    # Combine results into a JSON-like dictionary
-    result = {
-        "outgoing": {"summary": outgoing_summary, "percentiles": outgoing_percentiles},
-        "incoming": {"summary": incoming_summary, "percentiles": incoming_percentiles},
-    }
+    incoming_percentiles = (
+        incoming_deps["in_degree"].quantile([0.25, 0.5, 0.75]).to_dict()
+    )
 
-    return result
+    outgoing_statistics = DependenciesStatistics(
+        int(outgoing_summary["min"]),
+        int(outgoing_summary["max"]),
+        float(outgoing_summary["mean"]),
+        float(outgoing_summary["median"]),
+        float(outgoing_percentiles[0.25]),
+        float(outgoing_percentiles[0.5]),
+        float(outgoing_percentiles[0.75]),
+    )
+
+    incoming_statistics = DependenciesStatistics(
+        int(incoming_summary["min"]),
+        int(incoming_summary["max"]),
+        float(incoming_summary["mean"]),
+        float(incoming_summary["median"]),
+        float(incoming_percentiles[0.25]),
+        float(incoming_percentiles[0.5]),
+        float(incoming_percentiles[0.75]),
+    )
+
+    return StatisticsGroup(incoming_statistics, outgoing_statistics)
 
 
 # Example usage (replace outgoing_stats and incoming_stats with actual DataFrames)
@@ -109,19 +136,19 @@ def calculate_dependency_statistics(df: DataFrame) -> dict:
 # print(stats)
 
 # def not_used():
-#     # Dependencies "from" each module
-#     dependencies_from = df.groupby("from").size().reset_index(name="out_degree")
+#     # Dependencies "from_file" each module
+#     dependencies_from = df.groupby("from_file").size().reset_index(name="out_degree")
 #     print("\nDependencies from :")
 #     print(dependencies_from)
 #
-#     # Dependencies "to" each module
-#     dependencies_to = df.groupby("to").size().reset_index(name="in_degree")
+#     # Dependencies "to_file" each module
+#     dependencies_to = df.groupby("to_file").size().reset_index(name="in_degree")
 #     print("\nDependencies to :")
 #     print(dependencies_to)
 #
 #     # Combine in_degree and out_degree with the original DataFrame
-#     df_stats = df.merge(dependencies_from, on="from", how="left").merge(
-#         dependencies_to, on="to", how="left"
+#     df_stats = df.merge(dependencies_from, on="from_file", how="left").merge(
+#         dependencies_to, on="to_file", how="left"
 #     )
 #     print("\nMerged dependencies :")
 #     print(df_stats)
