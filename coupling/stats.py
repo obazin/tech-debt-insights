@@ -85,7 +85,8 @@ def ordered_incoming_dependencies(df: DataFrame) -> list[DependencyScore]:
 def indirect_circular_dependencies(df: DataFrame) -> list[list[str]]:
     graph = nx.DiGraph()
     graph.add_edges_from(df.values)
-    return list(nx.simple_cycles(graph))  # May return tuples instead of lists
+    all_cycles = list(nx.simple_cycles(graph))
+    return [cycle for cycle in all_cycles if len(cycle) > 1]
 
 
 def calculate_dependency_statistics(df: DataFrame) -> StatisticsGroup:
