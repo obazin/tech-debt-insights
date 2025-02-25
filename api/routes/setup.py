@@ -5,8 +5,8 @@ from fastapi import APIRouter, Depends, Header, HTTPException
 from fastapi.responses import JSONResponse
 from pydantic import BaseModel
 
-from coupling.lang import parse_project
-from session import create_session
+from domain.coupling.lang import parse_project
+from api.session import create_session
 from vcs import delete_repository, git_clone
 
 router: APIRouter = APIRouter()

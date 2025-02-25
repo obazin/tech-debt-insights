@@ -1,8 +1,8 @@
 from fastapi import APIRouter, HTTPException
 from pydantic import BaseModel
 
-from coupling.stats import DependenciesReport, create_recap
-from session import get_session
+from domain.coupling.stats import DependenciesReport, create_recap
+from api.session import get_session
 
 router: APIRouter = APIRouter()
 

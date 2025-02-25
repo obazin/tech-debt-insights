@@ -4,7 +4,7 @@ from hashlib import md5
 from pathlib import Path
 from typing import Optional
 
-from coupling.lang.base import InternalDependency
+from domain.coupling.lang.base import InternalDependency
 
 
 @dataclass

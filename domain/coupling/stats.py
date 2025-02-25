@@ -5,7 +5,7 @@ import pandas as pd
 from pandas import DataFrame
 from pandasql import sqldf
 
-from coupling.lang import InternalDependency
+from domain.coupling.lang import InternalDependency
 
 
 @dataclass

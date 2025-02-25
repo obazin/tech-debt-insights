@@ -2,7 +2,7 @@ from fastapi import APIRouter, HTTPException
 from fastapi.responses import JSONResponse
 from pydantic import BaseModel
 
-from session import destroy_session, get_session
+from api.session import destroy_session, get_session
 
 router = APIRouter()
 

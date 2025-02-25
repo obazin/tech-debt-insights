@@ -2,8 +2,8 @@ from fastapi import APIRouter, HTTPException
 from fastapi.responses import FileResponse
 from pydantic import BaseModel
 
-from coupling.graph import create_network_graph
-from session import get_session
+from domain.coupling.graph import create_network_graph
+from api.session import get_session
 
 router = APIRouter()
 
