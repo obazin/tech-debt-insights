@@ -5,7 +5,7 @@ from .base import InternalDependency, LangSupport
 
 
 class LanguageRegistry:
-    _registry = {
+    _registry: dict[str, type[LangSupport]] = {
         ".java": java.JavaLang,
         ".rs": rust.RustLang,
         ".js": javascript.JavascriptLang,

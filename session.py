@@ -4,12 +4,14 @@ from hashlib import md5
 from pathlib import Path
 from typing import Optional
 
+from coupling.lang.base import InternalDependency
+
 
 @dataclass
 class AnalysisSession:
     project_id: str
     project_path: Path
-    dependencies: list
+    dependencies: list[InternalDependency]
 
 
 _sessions: dict[str, AnalysisSession] = {}
