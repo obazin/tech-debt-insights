@@ -5,14 +5,19 @@ from fastapi import APIRouter, Depends, Header, HTTPException
 from fastapi.responses import JSONResponse
 from pydantic import BaseModel
 
-from domain.coupling.lang import parse_project
-from api.session import create_session, AlreadyExistingSessionError, ServerBusyError
+from api.session import (
+    AlreadyExistingSessionError,
+    ServerBusyError,
+    create_session,
+    update_session,
+)
 from cloning import (
+    create_project_path,
     delete_repository,
     git_clone,
     project_id_from_url,
-    create_project_path,
 )
+from domain.coupling.lang import parse_project
 
 router: APIRouter = APIRouter()
 
@@ -68,7 +73,9 @@ def setup(request_data: ProjectSetupRequest, token: str = Depends(get_auth_token
         logging.log(logging.INFO, f"Error cloning repository: {str(e)}")
         raise HTTPException(status_code=500, detail="Failed to clone repository")
 
-    session.dependencies = parse_project(str(project_path.absolute()))
+    dependencies = parse_project(str(project_path.absolute()))
+    update_session(session, dependencies)
+
     delete_repository(project_path)
     return JSONResponse(
         content={"project_id": str(session.project_id)}, status_code=200

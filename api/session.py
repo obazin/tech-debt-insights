@@ -1,9 +1,12 @@
 import time
+import logging
 from dataclasses import asdict, dataclass
 from typing import Optional
 
 from api import storage
 from domain.coupling.lang.base import InternalDependency
+
+logging.basicConfig(level=logging.INFO)
 
 
 class AlreadyExistingSessionError(Exception):
@@ -28,12 +31,16 @@ class AnalysisSession:
         return session_dict
 
     @classmethod
-    def from_dict(cls, dictionary: dict):
-        return AnalysisSession(
-            dictionary["project_id"],
-            dictionary["dependencies"],
-            float(dictionary["creation_time"]),
-            time.time(),
+    def from_dict(cls, data: dict) -> "AnalysisSession":
+        return cls(
+            project_id=data["project_id"],
+            dependencies=[
+                InternalDependency.from_dict(dependency)
+                for dependency in data["dependencies"]
+            ],
+            creation_time=data["creation_time"],
+            # If last_access_time is not stored, provide a default or skip
+            last_access_time=time.time(),
         )
 
 
@@ -70,8 +77,16 @@ def create_session(project_id: str) -> AnalysisSession:
     current_epoch_time = time.time()
     session = AnalysisSession(project_id, [], current_epoch_time, current_epoch_time)
     _sessions[project_id] = session
-    storage.save_analysis_session(session.project_id, session.to_dict())
     return session
+
+
+def update_session(
+    session: AnalysisSession, dependencies: list[InternalDependency]
+) -> None:
+    session.dependencies = dependencies
+    session_document = session.to_dict()
+    logging.log(logging.INFO, f"Will save session : {session_document}")
+    storage.save_analysis_session(session.project_id, session_document)
 
 
 def get_session(project_id: str) -> Optional[AnalysisSession]:
@@ -83,6 +98,7 @@ def get_session(project_id: str) -> Optional[AnalysisSession]:
         session_dict = storage.load_analysis_session(project_id)
         if session_dict is not None and len(session_dict) > 0:
             session = AnalysisSession.from_dict(session_dict)
+            logging.log(logging.INFO, f"Loaded session : {session_dict}")
             if len(_sessions) >= 100:
                 raise ServerBusyError(session.project_id)
             _sessions[session.project_id] = session
