@@ -6,8 +6,13 @@ from fastapi.responses import JSONResponse
 from pydantic import BaseModel
 
 from domain.coupling.lang import parse_project
-from api.session import create_session
-from vcs import delete_repository, git_clone
+from api.session import create_session, AlreadyExistingSessionError, ServerBusyError
+from cloning import (
+    delete_repository,
+    git_clone,
+    project_id_from_url,
+    create_project_path,
+)
 
 router: APIRouter = APIRouter()
 
@@ -44,17 +49,27 @@ def setup(request_data: ProjectSetupRequest, token: str = Depends(get_auth_token
     if not repo_url:
         raise HTTPException(status_code=400, detail="Missing repo url")
 
-    session = create_session(repo_url)
+    # get project_id
+    project_id = project_id_from_url(repo_url)
 
     try:
-        git_clone(repo_url, token, str(session.project_path.absolute()))
-        session.dependencies = parse_project(str(session.project_path.absolute()))
-        delete_repository(session.project_path)
-        return JSONResponse(
-            content={"project_id": str(session.project_id)}, status_code=200
-        )
-    except Exception as e:
-        # find equivalent of : app.logger.error(f"Error cloning repository: {str(e)}")
+        session = create_session(project_id)
+    except AlreadyExistingSessionError:
+        raise HTTPException(status_code=401, detail="Already existing session")
+    except ServerBusyError:
+        raise HTTPException(status_code=500, detail="Server busy")
 
+    # create path to clone project
+    project_path = create_project_path(project_id)
+
+    try:
+        git_clone(repo_url, token, str(project_path.absolute()))
+    except Exception as e:
         logging.log(logging.INFO, f"Error cloning repository: {str(e)}")
         raise HTTPException(status_code=500, detail="Failed to clone repository")
+
+    session.dependencies = parse_project(str(project_path.absolute()))
+    delete_repository(project_path)
+    return JSONResponse(
+        content={"project_id": str(session.project_id)}, status_code=200
+    )

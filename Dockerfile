@@ -7,7 +7,7 @@ ENV PYTHONUNBUFFERED 1
 WORKDIR /usr/src/app
 
 RUN apk add git
-RUN mkdir -p repositories 
+RUN mkdir -p /repositories 
 COPY . /usr/src/app
 
 EXPOSE 5000

@@ -1,43 +1,110 @@
-import os
-from dataclasses import dataclass
-from hashlib import md5
-from pathlib import Path
+import time
+from dataclasses import asdict, dataclass
 from typing import Optional
 
+from api import storage
 from domain.coupling.lang.base import InternalDependency
+
+
+class AlreadyExistingSessionError(Exception):
+    def __init__(self, project_id: str):
+        self.project_id = project_id
+
+
+class ServerBusyError(Exception):
+    pass
 
 
 @dataclass
 class AnalysisSession:
     project_id: str
-    project_path: Path
     dependencies: list[InternalDependency]
+    creation_time: float
+    last_access_time: float
+
+    def to_dict(self):
+        session_dict = asdict(self)
+        del session_dict["last_access_time"]
+        return session_dict
+
+    @classmethod
+    def from_dict(cls, dictionary: dict):
+        return AnalysisSession(
+            dictionary["project_id"],
+            dictionary["dependencies"],
+            float(dictionary["creation_time"]),
+            time.time(),
+        )
 
 
 _sessions: dict[str, AnalysisSession] = {}
 
 
-def create_session(project_url: str) -> AnalysisSession:
-    project_id = md5(project_url.encode()).hexdigest()
-    project_path = (
-        Path(os.getcwd()).joinpath("repositories").joinpath(project_id).absolute()
-    )
-    project_path.mkdir(parents=True, exist_ok=False)
+def _remove_session_from_cache(identifier: str) -> bool:
+    try:
+        del _sessions[identifier]
+    except KeyError:
+        return False
+    return True
 
-    session = AnalysisSession(project_id, project_path, [])
+
+def _purge_old_sessions() -> None:
+    current_time = time.time()
+    sessions_to_remove: list[str] = []
+    for identifier, session in _sessions.items():
+        if current_time - session.last_access_time > 3600.0:
+            sessions_to_remove.append(identifier)
+    for identifier in sessions_to_remove:
+        _ = _remove_session_from_cache(identifier)
+
+
+def create_session(project_id: str) -> AnalysisSession:
+    _purge_old_sessions()
+
+    # Early exit in these 3 cases
+    if len(_sessions) >= 100:
+        raise ServerBusyError
+    if get_session(project_id) is not None:
+        raise AlreadyExistingSessionError(project_id)
+
+    current_epoch_time = time.time()
+    session = AnalysisSession(project_id, [], current_epoch_time, current_epoch_time)
     _sessions[project_id] = session
+    storage.save_analysis_session(session.project_id, session.to_dict())
     return session
 
 
 def get_session(project_id: str) -> Optional[AnalysisSession]:
+    _purge_old_sessions()
     try:
         session = _sessions[project_id]
         return session
-    except Exception as e:
-        print(e)
-        return None
+    except Exception:
+        session_dict = storage.load_analysis_session(project_id)
+        if session_dict is not None and len(session_dict) > 0:
+            session = AnalysisSession.from_dict(session_dict)
+            if len(_sessions) >= 100:
+                raise ServerBusyError(session.project_id)
+            _sessions[session.project_id] = session
+            return session
+    return None
 
 
-def destroy_session(project_id) -> bool:
-    del _sessions[project_id]
+def get_cached_session(project_id: str) -> Optional[AnalysisSession]:
+    return _sessions.get(project_id)
+
+
+def update_last_access(project_id) -> None:
+    session = _sessions.get(project_id)
+    if session is not None:
+        session.last_access_time = time.time()
+
+
+def logout(project_id: str) -> bool:
+    return _remove_session_from_cache(project_id)
+
+
+def destroy_session(project_id: str) -> bool:
+    _ = _remove_session_from_cache(project_id)
+    storage.delete_analysis_session(project_id)
     return True

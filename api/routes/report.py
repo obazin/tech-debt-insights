@@ -2,7 +2,7 @@ from fastapi import APIRouter, HTTPException
 from pydantic import BaseModel
 
 from domain.coupling.stats import DependenciesReport, create_recap
-from api.session import get_session
+from api.session import get_session, update_last_access
 
 router: APIRouter = APIRouter()
 
@@ -28,5 +28,6 @@ def internal_dependencies_stats(request_data: ProjectIdRequest):
     if not session:
         raise HTTPException(status_code=404, detail="Session not found")
 
+    update_last_access(session.project_id)
     report = create_recap(session.dependencies)
     return DependencyStatsResponse(report=report)

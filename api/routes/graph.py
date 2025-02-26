@@ -3,7 +3,7 @@ from fastapi.responses import FileResponse
 from pydantic import BaseModel
 
 from domain.coupling.graph import create_network_graph
-from api.session import get_session
+from api.session import get_session, update_last_access
 
 router = APIRouter()
 
@@ -35,6 +35,7 @@ def dependency_graph(request_data: ProjectIdRequest):
     if not session:
         raise HTTPException(status_code=404, detail="Session not found")
 
+    update_last_access(session.project_id)
     pdf_stream = create_network_graph(
         session.dependencies, str(session.project_path.absolute())
     )
