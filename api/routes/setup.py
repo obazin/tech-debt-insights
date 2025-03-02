@@ -4,12 +4,11 @@ from fastapi import APIRouter, Depends, Header, HTTPException
 from fastapi.responses import JSONResponse
 from pydantic import BaseModel
 
-
 from application.project_service import (
-    setup_project,
-    CloneOperationError,
     AlreadyExistingSessionError,
     BusyServerError,
+    CloneOperationError,
+    setup_project,
 )
 
 router: APIRouter = APIRouter()
@@ -36,6 +35,8 @@ def get_auth_token(authorization: Optional[str] = Header(None)) -> str:
 @router.post(
     "/setup",
     response_model=ProjectSetupResponse,
+    summary="Initialize an analysis session",
+    description="Creates a new project setup by cloning the given repository URL and returning a project ID, which the client should store",
     responses={
         400: {"model": ProjectSetupResponse},
         401: {"model": ProjectSetupResponse},

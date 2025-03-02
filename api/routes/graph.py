@@ -1,9 +1,10 @@
 from fastapi import APIRouter, HTTPException
 from fastapi.responses import StreamingResponse
 
-from api.routes import ProjectIdRequest
 from application import analysis_service
 from application.analysis_service import SessionNotFoundError
+
+from . import ProjectIdRequest
 
 router = APIRouter()
 

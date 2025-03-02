@@ -1,20 +1,10 @@
 from fastapi import APIRouter, HTTPException
 from fastapi.responses import JSONResponse
-from pydantic import BaseModel
 
 from application import project_service
 from application.session_service import SessionNotFoundError
 
 router = APIRouter()
-
-
-# Request model
-class ProjectIdRequest(BaseModel):
-    project_id: str
-
-
-class ProjectIdPath(BaseModel):
-    project_id: str
 
 
 @router.delete("/{project_id}", summary="Delete a project session", response_model=dict)

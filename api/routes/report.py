@@ -4,12 +4,9 @@ from pydantic import BaseModel
 from application import analysis_service
 from application.analysis_service import DependenciesReport, SessionNotFoundError
 
+from . import ProjectIdRequest
+
 router: APIRouter = APIRouter()
-
-
-# Request model
-class ProjectIdRequest(BaseModel):
-    project_id: str
 
 
 # Response model
@@ -19,8 +16,20 @@ class DependencyStatsResponse(BaseModel):
 
 @router.post(
     "/dependencies/report",
+    response_model=DependencyStatsResponse,
     summary="Returns internal dependencies statistics",
-    responses={400: {"model": ProjectIdRequest}, 404: {"model": ProjectIdRequest}},
+    responses={
+        400: {
+            "description": "Invalid request",
+            "content": {"application/json": {"example": {"detail": "Bad request"}}},
+        },
+        404: {
+            "description": "Session not found",
+            "content": {
+                "application/json": {"example": {"detail": "Session not found"}}
+            },
+        },
+    },
 )
 def internal_dependencies_stats(request_data: ProjectIdRequest):
     """Fetch internal dependencies statistics"""

@@ -13,14 +13,6 @@ def create_network_graph(dependencies: list, project_path: str = "") -> io.Bytes
     sccs = list(nx.strongly_connected_components(G))
     tightly_coupled_components = [scc for scc in sccs if len(scc) > 1]
 
-    in_degrees = dict(G.in_degree())
-    out_degrees = dict(G.out_degree())
-    # betweenness = nx.betweenness_centrality(G)
-    # clustering = nx.clustering(G.to_undirected())
-
-    # sorted_in_degrees = sorted(in_degrees.items(), key=lambda x: x[1], reverse=True)
-    # sorted_out_degrees = sorted(out_degrees.items(), key=lambda x: x[1], reverse=True)
-
     # Assign colors based on tight coupling
     color_map = []
     for node in G:

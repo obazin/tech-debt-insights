@@ -1,3 +1,4 @@
+import logging
 from dataclasses import asdict, dataclass
 
 import networkx as nx
@@ -24,6 +25,22 @@ class DependenciesStatistics:
     percentile1: float
     percentile2: float
     percentile3: float
+
+    @classmethod
+    def from_dict(cls, data: dict, percentiles: dict) -> "DependenciesStatistics":
+        try:
+            stats = DependenciesStatistics(
+                int(data["min"]),
+                int(data["max"]),
+                float(data["mean"]),
+                float(data["median"]),
+                float(percentiles[0.25]),
+                float(percentiles[0.5]),
+                float(percentiles[0.75]),
+            )
+            return stats
+        except KeyError as e:
+            logging.log(logging.ERROR, f"{e}")
 
 
 @dataclass
@@ -107,24 +124,11 @@ def calculate_dependency_statistics(df: DataFrame) -> StatisticsGroup:
         incoming_deps["in_degree"].quantile([0.25, 0.5, 0.75]).to_dict()
     )
 
-    outgoing_statistics = DependenciesStatistics(
-        int(outgoing_summary["min"]),
-        int(outgoing_summary["max"]),
-        float(outgoing_summary["mean"]),
-        float(outgoing_summary["median"]),
-        float(outgoing_percentiles[0.25]),
-        float(outgoing_percentiles[0.5]),
-        float(outgoing_percentiles[0.75]),
+    outgoing_statistics = DependenciesStatistics.from_dict(
+        outgoing_summary, outgoing_percentiles
     )
-
-    incoming_statistics = DependenciesStatistics(
-        int(incoming_summary["min"]),
-        int(incoming_summary["max"]),
-        float(incoming_summary["mean"]),
-        float(incoming_summary["median"]),
-        float(incoming_percentiles[0.25]),
-        float(incoming_percentiles[0.5]),
-        float(incoming_percentiles[0.75]),
+    incoming_statistics = DependenciesStatistics.from_dict(
+        incoming_summary, incoming_percentiles
     )
 
     return StatisticsGroup(incoming_statistics, outgoing_statistics)
