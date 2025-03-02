@@ -3,7 +3,7 @@ import logging
 from dataclasses import asdict, dataclass
 from typing import Optional
 
-from api import storage
+from infrastructure import storage
 from domain.coupling.lang.base import InternalDependency
 
 logging.basicConfig(level=logging.INFO)
@@ -68,7 +68,7 @@ def _purge_old_sessions() -> None:
 def create_session(project_id: str) -> AnalysisSession:
     _purge_old_sessions()
 
-    # Early exit in these 3 cases
+    # Early exit in these 2 cases
     if len(_sessions) >= 100:
         raise ServerBusyError
     if get_session(project_id) is not None:
@@ -91,29 +91,27 @@ def update_session(
 
 def get_session(project_id: str) -> Optional[AnalysisSession]:
     _purge_old_sessions()
-    try:
-        session = _sessions[project_id]
+    if len(_sessions) >= 100:
+        raise ServerBusyError()
+
+    session = _sessions.get(project_id)
+    if session is not None:
+        session.last_access_time = time.time()
         return session
-    except Exception:
-        session_dict = storage.load_analysis_session(project_id)
-        if session_dict is not None and len(session_dict) > 0:
-            session = AnalysisSession.from_dict(session_dict)
-            logging.log(logging.INFO, f"Loaded session : {session_dict}")
-            if len(_sessions) >= 100:
-                raise ServerBusyError(session.project_id)
-            _sessions[session.project_id] = session
-            return session
+
+    session_dict = storage.load_analysis_session(project_id)
+    if session_dict is not None and len(session_dict) > 0:
+        session = AnalysisSession.from_dict(session_dict)
+        logging.log(logging.INFO, f"Loaded session : {session_dict}")
+        session.last_access_time = time.time()
+        _sessions[session.project_id] = session
+        return session
+
     return None
 
 
 def get_cached_session(project_id: str) -> Optional[AnalysisSession]:
     return _sessions.get(project_id)
-
-
-def update_last_access(project_id) -> None:
-    session = _sessions.get(project_id)
-    if session is not None:
-        session.last_access_time = time.time()
 
 
 def logout(project_id: str) -> bool:

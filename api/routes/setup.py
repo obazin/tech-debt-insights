@@ -1,23 +1,16 @@
-import logging
 from typing import Optional
 
 from fastapi import APIRouter, Depends, Header, HTTPException
 from fastapi.responses import JSONResponse
 from pydantic import BaseModel
 
-from api.session import (
+
+from application.project_service import (
+    setup_project,
+    CloneOperationError,
     AlreadyExistingSessionError,
-    ServerBusyError,
-    create_session,
-    update_session,
+    BusyServerError,
 )
-from cloning import (
-    create_project_path,
-    delete_repository,
-    git_clone,
-    project_id_from_url,
-)
-from domain.coupling.lang import parse_project
 
 router: APIRouter = APIRouter()
 
@@ -54,29 +47,13 @@ def setup(request_data: ProjectSetupRequest, token: str = Depends(get_auth_token
     if not repo_url:
         raise HTTPException(status_code=400, detail="Missing repo url")
 
-    # get project_id
-    project_id = project_id_from_url(repo_url)
-
     try:
-        session = create_session(project_id)
+        project_id = setup_project(repo_url, token)
     except AlreadyExistingSessionError:
         raise HTTPException(status_code=401, detail="Already existing session")
-    except ServerBusyError:
+    except BusyServerError:
         raise HTTPException(status_code=500, detail="Server busy")
-
-    # create path to clone project
-    project_path = create_project_path(project_id)
-
-    try:
-        git_clone(repo_url, token, str(project_path.absolute()))
-    except Exception as e:
-        logging.log(logging.INFO, f"Error cloning repository: {str(e)}")
+    except CloneOperationError:
         raise HTTPException(status_code=500, detail="Failed to clone repository")
 
-    dependencies = parse_project(str(project_path.absolute()))
-    update_session(session, dependencies)
-
-    delete_repository(project_path)
-    return JSONResponse(
-        content={"project_id": str(session.project_id)}, status_code=200
-    )
+    return JSONResponse(content={"project_id": project_id}, status_code=200)

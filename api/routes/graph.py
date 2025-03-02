@@ -1,16 +1,11 @@
 from fastapi import APIRouter, HTTPException
-from fastapi.responses import FileResponse
-from pydantic import BaseModel
+from fastapi.responses import StreamingResponse
 
-from domain.coupling.graph import create_network_graph
-from api.session import get_session, update_last_access
+from api.routes import ProjectIdRequest
+from application import analysis_service
+from application.analysis_service import SessionNotFoundError
 
 router = APIRouter()
-
-
-# Request model
-class ProjectIdRequest(BaseModel):
-    project_id: str
 
 
 @router.post(
@@ -28,20 +23,17 @@ class ProjectIdRequest(BaseModel):
         },
         404: {"description": "Session not found"},
     },
-    response_class=FileResponse,
+    response_class=StreamingResponse,
 )
 def dependency_graph(request_data: ProjectIdRequest):
-    session = get_session(request_data.project_id)
-    if not session:
+    try:
+        pdf_stream = analysis_service.create_graph(request_data.project_id)
+        return StreamingResponse(
+            pdf_stream,
+            media_type="application/pdf",
+            headers={
+                "Content-Disposition": 'attachment; filename="dependency-graph.pdf"',
+            },
+        )
+    except SessionNotFoundError:
         raise HTTPException(status_code=404, detail="Session not found")
-
-    update_last_access(session.project_id)
-    pdf_stream = create_network_graph(
-        session.dependencies, str(session.project_path.absolute())
-    )
-
-    return FileResponse(
-        pdf_stream,
-        media_type="application/pdf",
-        filename="dependency-graph.pdf",
-    )

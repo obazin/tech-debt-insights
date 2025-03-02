@@ -1,8 +1,8 @@
 from fastapi import APIRouter, HTTPException
 from pydantic import BaseModel
 
-from domain.coupling.stats import DependenciesReport, create_recap
-from api.session import get_session, update_last_access
+from application import analysis_service
+from application.analysis_service import DependenciesReport, SessionNotFoundError
 
 router: APIRouter = APIRouter()
 
@@ -24,10 +24,8 @@ class DependencyStatsResponse(BaseModel):
 )
 def internal_dependencies_stats(request_data: ProjectIdRequest):
     """Fetch internal dependencies statistics"""
-    session = get_session(request_data.project_id)
-    if not session:
+    try:
+        report = analysis_service.create_report(request_data.project_id)
+        return DependencyStatsResponse(report=report)
+    except SessionNotFoundError:
         raise HTTPException(status_code=404, detail="Session not found")
-
-    update_last_access(session.project_id)
-    report = create_recap(session.dependencies)
-    return DependencyStatsResponse(report=report)

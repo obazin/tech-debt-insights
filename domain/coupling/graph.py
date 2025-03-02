@@ -5,7 +5,7 @@ import networkx as nx
 from matplotlib.lines import Line2D
 
 
-def create_network_graph(dependencies: list, project_path: str) -> io.BytesIO:
+def create_network_graph(dependencies: list, project_path: str = "") -> io.BytesIO:
     G = nx.DiGraph()
     for dep in dependencies:
         G.add_edge(dep["from"], dep["to"], type=dep["type"])
