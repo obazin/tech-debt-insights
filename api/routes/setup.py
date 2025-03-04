@@ -38,9 +38,26 @@ def get_auth_token(authorization: Optional[str] = Header(None)) -> str:
     summary="Initialize an analysis session",
     description="Creates a new project setup by cloning the given repository URL and returning a project ID, which the client should store",
     responses={
-        400: {"model": ProjectSetupResponse},
-        401: {"model": ProjectSetupResponse},
-        500: {"model": ProjectSetupResponse},
+        400: {
+            "description": "Missing repo URL",
+            "content": {
+                "application/json": {"example": {"detail": "Missing repo url"}}
+            },
+        },
+        401: {
+            "description": "Already existing session",
+            "content": {
+                "application/json": {"example": {"detail": "Already existing session"}}
+            },
+        },
+        500: {
+            "description": "Server busy or cloning error",
+            "content": {
+                "application/json": {
+                    "example": {"detail": "Failed to clone repository"}
+                }
+            },
+        },
     },
 )
 def setup(request_data: ProjectSetupRequest, token: str = Depends(get_auth_token)):

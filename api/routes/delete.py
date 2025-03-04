@@ -7,7 +7,33 @@ from application.session_service import SessionNotFoundError
 router = APIRouter()
 
 
-@router.delete("/{project_id}", summary="Delete a project session", response_model=dict)
+@router.delete(
+    "/{project_id}",
+    summary="Delete a project session",
+    response_model=dict,
+    responses={
+        200: {
+            "description": "Session deleted",
+            "content": {
+                "application/json": {"example": {"message": "Session deleted"}}
+            },
+        },
+        401: {
+            "description": "Session not found",
+            "content": {
+                "application/json": {"example": {"detail": "Session not found"}}
+            },
+        },
+        500: {
+            "description": "Internal server error",
+            "content": {
+                "application/json": {
+                    "example": {"detail": "Impossible to delete session"}
+                }
+            },
+        },
+    },
+)
 def delete_project(project_id: str):
     """
     Deletes a session for a given project ID.

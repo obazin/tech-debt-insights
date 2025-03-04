@@ -15,5 +15,5 @@ app.include_router(
     delete.router, prefix="/project", tags=["Project Session Management"]
 )
 app.include_router(
-    logout.router, prefix="/project", tags=["Project Session Managemenwt"]
+    logout.router, prefix="/project", tags=["Project Session Management"]
 )

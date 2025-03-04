@@ -9,7 +9,31 @@ from . import ProjectIdRequest
 router = APIRouter()
 
 
-@router.post("/logout", summary="Logout from a project session", response_model=dict)
+@router.post(
+    "/logout",
+    summary="Logout from a project session",
+    response_model=dict,
+    responses={
+        200: {
+            "description": "Successful logout",
+            "content": {
+                "application/json": {"example": {"message": "Logged out successfully"}}
+            },
+        },
+        404: {
+            "description": "Session not found",
+            "content": {
+                "application/json": {"example": {"detail": "Session not found"}}
+            },
+        },
+        500: {
+            "description": "Internal server error",
+            "content": {
+                "application/json": {"example": {"detail": "Impossible to logout"}}
+            },
+        },
+    },
+)
 def session_logout(request_data: ProjectIdRequest):
     try:
         if project_service.logout(request_data.project_id):
