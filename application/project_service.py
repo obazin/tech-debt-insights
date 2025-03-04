@@ -51,4 +51,4 @@ def delete_project(project_id: str) -> bool:
 
 def logout(project_id: str) -> bool:
     _ = session_service._check_session_exists_for(project_id)
-    session_management.logout(project_id)
+    return session_management.logout(project_id)
