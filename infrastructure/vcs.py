@@ -1,7 +1,15 @@
-from hashlib import md5
 import shutil
+from dataclasses import dataclass
+from hashlib import md5
 from pathlib import Path
+
 from git import Repo
+
+
+@dataclass
+class CommitInfo:
+    commit_hash: str
+    file: str
 
 
 def git_clone(repo_url: str, vcs_token: str, path: str):
@@ -19,6 +27,16 @@ def git_clone(repo_url: str, vcs_token: str, path: str):
         Repo.clone_from(url, path)
     except Exception as e:
         raise RuntimeError(f"Failed to clone repository: {str(e)}") from e
+
+
+def parse_git_log(project_path: Path) -> list[CommitInfo]:
+    repo = Repo(project_path)
+    data: list[CommitInfo] = []
+    for commit in repo.iter_commits():
+        commit_hash = commit.hexsha
+        for file in commit.stats.files.keys():
+            data.append(CommitInfo(commit_hash=commit_hash, file=file))
+    return data
 
 
 def delete_repository(path: Path):

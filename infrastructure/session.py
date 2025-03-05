@@ -1,10 +1,10 @@
-import time
 import logging
+import time
 from dataclasses import asdict, dataclass
 from typing import Optional
 
-from infrastructure import storage
 from domain.coupling.lang.base import InternalDependency
+from infrastructure import storage
 
 logging.basicConfig(level=logging.INFO)
 

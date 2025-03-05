@@ -1,14 +1,16 @@
 import logging
 
+from application import session_service
 from domain.coupling.lang import parse_project
 from infrastructure import session as session_management
-from infrastructure.cloning import (
+from infrastructure.vcs import (
+    CommitInfo,
     create_project_path,
     delete_repository,
     git_clone,
+    parse_git_log,
     project_id_from_url,
 )
-from application import session_service
 
 AlreadyExistingSessionError = session_management.AlreadyExistingSessionError
 BusyServerError = session_management.ServerBusyError
@@ -39,6 +41,9 @@ def setup_project(repo_url: str, token: str) -> str:
 
     dependencies = parse_project(str(project_path.absolute()))
     session_management.update_session(_session, dependencies)
+
+    commit_infos: list[CommitInfo] = parse_git_log(project_path)
+
     delete_repository(project_path)
 
     return project_id
