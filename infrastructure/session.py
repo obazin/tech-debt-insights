@@ -1,10 +1,10 @@
-import time
 import logging
+import time
 from dataclasses import asdict, dataclass
-from typing import Optional
+from typing import List, Optional
 
-from infrastructure import storage
 from domain.coupling.lang.base import InternalDependency
+from infrastructure import storage
 
 logging.basicConfig(level=logging.INFO)
 
@@ -108,6 +108,11 @@ def get_session(project_id: str) -> Optional[AnalysisSession]:
         return session
 
     return None
+
+
+def get_dependencies(project_id: str) -> Optional[List[InternalDependency]]:
+    session = get_session(project_id)
+    return session.dependencies if session is not None else None
 
 
 def get_cached_session(project_id: str) -> Optional[AnalysisSession]:
