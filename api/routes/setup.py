@@ -50,11 +50,21 @@ def get_auth_token(authorization: Optional[str] = Header(None)) -> str:
                 "application/json": {"example": {"detail": "Already existing session"}}
             },
         },
-        500: {
-            "description": "Server busy or cloning error",
+        403: {
+            "description": "Not able to clone project",
             "content": {
                 "application/json": {
-                    "example": {"detail": "Failed to clone repository"}
+                    "example": {
+                        "detail": "Impossible to clone repository with provided token at given url"
+                    }
+                }
+            },
+        },
+        429: {
+            "description": "Server busy",
+            "content": {
+                "application/json": {
+                    "example": {"detail": "Server Busy, too many requests"}
                 }
             },
         },
@@ -70,8 +80,11 @@ def setup(request_data: ProjectSetupRequest, token: str = Depends(get_auth_token
     except AlreadyExistingSessionError:
         raise HTTPException(status_code=401, detail="Already existing session")
     except BusyServerError:
-        raise HTTPException(status_code=500, detail="Server busy")
+        raise HTTPException(status_code=429, detail="Server busy, too many requests")
     except CloneOperationError:
-        raise HTTPException(status_code=500, detail="Failed to clone repository")
+        raise HTTPException(
+            status_code=403,
+            detail="Failed to clone repository with provided token at given url",
+        )
 
     return JSONResponse(content={"project_id": project_id}, status_code=200)

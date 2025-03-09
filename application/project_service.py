@@ -20,15 +20,8 @@ class CloneOperationError(Exception):
 
 def setup_project(repo_url: str, token: str) -> str:
     project_id = project_id_from_url(repo_url)
-
-    try:
-        _session = session_management.create_session(project_id)
-    except session_management.AlreadyExistingSessionError as e:
-        raise e
-    except session_management.ServerBusyError as e:
-        raise e
-
-    # create path to clone project
+    if session_management.session_exist_for(project_id):
+        raise session_management.AlreadyExistingSessionError()
     project_path = create_project_path(project_id)
 
     try:
@@ -37,10 +30,16 @@ def setup_project(repo_url: str, token: str) -> str:
         logging.log(logging.INFO, f"Error cloning repository: {str(e)}")
         raise CloneOperationError()
 
+    try:
+        _session = session_management.initialize_new_session(project_id)
+    except session_management.AlreadyExistingSessionError as e:
+        raise e
+    except session_management.ServerBusyError as e:
+        raise e
+
     dependencies = parse_project(str(project_path.absolute()))
     session_management.update_session(_session, dependencies)
     delete_repository(project_path)
-
     return project_id
 
 

@@ -1,9 +1,13 @@
-from google.cloud import firestore
 from typing import Optional
 
+from google.cloud import firestore
 
 db = firestore.Client(database="client-projects")
 COLLECTION = "AnalysisSession"
+
+
+def session_saved_for(project_id: str) -> bool:
+    return db.collection(COLLECTION).document(project_id).get.exists()
 
 
 def load_analysis_session(project_id: str) -> Optional[dict]:

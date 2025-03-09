@@ -65,7 +65,7 @@ def _purge_old_sessions() -> None:
         _ = _remove_session_from_cache(identifier)
 
 
-def create_session(project_id: str) -> AnalysisSession:
+def initialize_new_session(project_id: str) -> AnalysisSession:
     _purge_old_sessions()
 
     # Early exit in these 2 cases
@@ -78,6 +78,12 @@ def create_session(project_id: str) -> AnalysisSession:
     session = AnalysisSession(project_id, [], current_epoch_time, current_epoch_time)
     _sessions[project_id] = session
     return session
+
+
+def session_exist_for(project_id) -> bool:
+    if _sessions.get(project_id) is None:
+        return storage.session_saved_for(project_id)
+    return True
 
 
 def update_session(
