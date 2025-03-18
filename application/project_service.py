@@ -21,7 +21,7 @@ class CloneOperationError(Exception):
 def setup_project(repo_url: str, token: str) -> str:
     project_id = project_id_from_url(repo_url)
     if session_management.session_exist_for(project_id):
-        raise session_management.AlreadyExistingSessionError()
+        raise session_management.AlreadyExistingSessionError(project_id)
     project_path = create_project_path(project_id)
 
     try:
