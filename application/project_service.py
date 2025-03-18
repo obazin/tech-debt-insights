@@ -27,19 +27,22 @@ def setup_project(repo_url: str, token: str) -> str:
     try:
         git_clone(repo_url, token, str(project_path.absolute()))
     except Exception as e:
+        delete_repository(project_path)
         logging.log(logging.INFO, f"Error cloning repository: {str(e)}")
         raise CloneOperationError()
 
     try:
         _session = session_management.initialize_new_session(project_id)
     except session_management.AlreadyExistingSessionError as e:
+        delete_repository(project_path)
         raise e
     except session_management.ServerBusyError as e:
+        delete_repository(project_path)
         raise e
 
     dependencies = parse_project(str(project_path.absolute()))
-    session_management.update_session(_session, dependencies)
     delete_repository(project_path)
+    session_management.update_session(_session, dependencies)
     return project_id
 
 
