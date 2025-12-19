@@ -14,12 +14,12 @@ DependenciesReport = analysis.DependenciesReport
 
 
 def create_report(project_id: str) -> DependenciesReport:
-    session = session_service._check_session_exists_for(project_id)
+    session = session_service.check_session_exists_for(project_id)
     return analysis.create_recap(session.dependencies)
 
 
 def create_graph(project_id: str) -> BytesIO:
-    session = session_service._check_session_exists_for(project_id)
+    session = session_service.check_session_exists_for(project_id)
     return graph.create_network_graph(session.dependencies)
 
 

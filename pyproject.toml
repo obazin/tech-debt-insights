@@ -23,7 +23,12 @@ dependencies = [
     "uvicorn>=0.34.0",
     "pydantic>=2.10.6",
     "google-cloud-firestore>=2.20.0",
+    "typer>=0.15.1",
+    "rich>=13.9.4",
 ]
+
+[project.scripts]
+tdi = "cli:app"
 
 [tool.mypy]
 python_executable="../venv/bin/python"

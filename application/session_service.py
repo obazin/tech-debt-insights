@@ -5,7 +5,7 @@ class SessionNotFoundError(Exception):
     pass
 
 
-def _check_session_exists_for(
+def check_session_exists_for(
     project_id: str, check_presistent: bool = True
 ) -> session_management.AnalysisSession:
     _session = (
